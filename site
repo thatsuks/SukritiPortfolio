@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# Switch Hugo themes, preview the site, and publish the built files.
+# macOS bash 3.2 safe. The Hugo project is the directory this script lives in.
+# The static site is a sibling checkout, not a submodule.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+STATIC_DIR="${STATIC_DIR:-"$(dirname "$ROOT")/thatsuks.github.io"}"
+THEMES_DIR="$ROOT/themes"
+THEME_LIST="$ROOT/themes.txt"
+CONFIG="$ROOT/hugo.toml"
+PUBLISH_URL="https://thatsuks.github.io/"
+
+die() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+need() {
+  command -v "$1" >/dev/null 2>&1 || die "missing '$1'. $2"
+}
+
+valid_name() {
+  case "$1" in
+    ""|*[!A-Za-z0-9._-]*) return 1 ;;
+  esac
+}
+
+current_theme() {
+  awk -F"'" '/^theme[[:space:]]*=/ { print $2; exit }' "$CONFIG"
+}
+
+set_theme() {
+  local name="$1" tmp
+  tmp="$(mktemp)"
+  awk -v theme="$name" '
+    /^theme[[:space:]]*=/ { print "theme = '\''" theme "'\''"; found=1; next }
+    { print }
+    END { if (!found) print "theme = '\''" theme "'\''" }
+  ' "$CONFIG" > "$tmp"
+  mv "$tmp" "$CONFIG"
+}
+
+remember_theme() {
+  local name="$1" url="$2" tmp
+  touch "$THEME_LIST"
+  tmp="$(mktemp)"
+  # Replace any earlier URL for this exact name. Dots in the name must not be regex.
+  awk -v name="$name" '
+    $1 == name { next }
+    { print }
+  ' "$THEME_LIST" > "$tmp"
+  printf '%s %s\n' "$name" "$url" >> "$tmp"
+  mv "$tmp" "$THEME_LIST"
+}
+
+require_identity() {
+  local repo="$1" key
+  for key in user.name user.email; do
+    if ! git -C "$repo" config "$key" >/dev/null; then
+      die "Set git $key on $repo only (not --global):
+  git -C \"$repo\" config user.name \"Your Name\"
+  git -C \"$repo\" config user.email \"you@example.com\""
+    fi
+  done
+}
+
+cmd_check() {
+  local theme
+  printf 'Hugo project:  %s\n' "$ROOT"
+  printf 'Static repo:   %s\n' "$STATIC_DIR"
+  if command -v hugo >/dev/null 2>&1; then
+    printf 'Hugo:          %s\n' "$(hugo version)"
+    if ! hugo version | grep -q extended; then
+      printf 'warning: this Hugo is not the extended build. Themes that use SCSS will fail. On a Mac: brew install hugo\n'
+    fi
+  else
+    printf 'Hugo:          MISSING. On a Mac: brew install hugo\n'
+  fi
+  if [ -d "$STATIC_DIR/.git" ]; then
+    printf 'Static repo:   present (%s)\n' "$(git -C "$STATIC_DIR" rev-parse --abbrev-ref HEAD)"
+  else
+    printf 'Static repo:   MISSING. Clone thatsuks/thatsuks.github.io next to this project, or set STATIC_DIR.\n'
+  fi
+  theme="$(current_theme || true)"
+  if [ -n "$theme" ]; then
+    printf 'Current theme: %s\n' "$theme"
+  else
+    printf 'Current theme: none\n'
+  fi
+  if [ -f "$THEME_LIST" ]; then
+    printf 'Known themes:\n'
+    grep -v '^#' "$THEME_LIST" | grep -v '^[[:space:]]*$' || true
+  fi
+}
+
+cmd_theme_list() {
+  local theme
+  theme="$(current_theme || true)"
+  printf 'Current: %s\n' "${theme:-none}"
+  if [ -f "$THEME_LIST" ]; then
+    grep -v '^#' "$THEME_LIST" | grep -v '^[[:space:]]*$' || true
+  fi
+  if [ -d "$THEMES_DIR" ]; then
+    printf 'Installed under themes/:\n'
+    # shellcheck disable=SC2012
+    ls -1 "$THEMES_DIR" 2>/dev/null || true
+  fi
+}
+
+cmd_theme_add() {
+  local name="${1:-}" url="${2:-}"
+  valid_name "$name" || die "usage: ./site theme add <Name> <git-url>"
+  [ -n "$url" ] || die "usage: ./site theme add <Name> <git-url>"
+  need git "Install git."
+  mkdir -p "$THEMES_DIR"
+  if [ -d "$THEMES_DIR/$name/.git" ]; then
+    git -C "$THEMES_DIR/$name" pull --ff-only
+  else
+    git clone --depth 1 "$url" "$THEMES_DIR/$name"
+  fi
+  remember_theme "$name" "$url"
+  printf 'Installed %s. To try it: ./site theme use %s\n' "$name" "$name"
+}
+
+cmd_theme_use() {
+  local name="${1:-}"
+  valid_name "$name" || die "usage: ./site theme use <Name>"
+  [ -d "$THEMES_DIR/$name" ] || die "Theme '$name' is not installed. Add it first: ./site theme add $name <git-url>"
+  set_theme "$name"
+  printf 'Theme is now %s.\n' "$name"
+  printf 'Preview:  ./site preview\n'
+  printf 'Keep the choice in git:  ./site save "Use %s"\n' "$name"
+}
+
+cmd_theme_sync() {
+  local name url
+  [ -f "$THEME_LIST" ] || die "No themes.txt yet. Add one with: ./site theme add <Name> <git-url>"
+  need git "Install git."
+  mkdir -p "$THEMES_DIR"
+  # Read name and the rest of the line as the URL.
+  while read -r name url; do
+    case "$name" in
+      ""|\#*) continue ;;
+    esac
+    [ -n "$url" ] || die "themes.txt line for '$name' has no URL"
+    if [ -d "$THEMES_DIR/$name/.git" ]; then
+      git -C "$THEMES_DIR/$name" pull --ff-only
+    else
+      git clone --depth 1 "$url" "$THEMES_DIR/$name"
+    fi
+    printf 'synced %s\n' "$name"
+  done < "$THEME_LIST"
+}
+
+cmd_preview() {
+  local port="${1:-1313}"
+  need hugo "On a Mac: brew install hugo"
+  [ -n "$(current_theme || true)" ] || die "No theme selected. Run: ./site theme use <Name>"
+  case "$port" in
+    ''|*[!0-9]*) die "port must be a number" ;;
+  esac
+  cd "$ROOT"
+  printf 'Preview at http://127.0.0.1:%s/  (Ctrl-C to stop)\n' "$port"
+  exec hugo server -D --bind 127.0.0.1 --port "$port" --baseURL "http://127.0.0.1:${port}/"
+}
+
+cmd_save() {
+  local msg="${1:-Save site source}"
+  need git "Install git."
+  cd "$ROOT"
+  require_identity "$ROOT"
+  git add -A
+  if git diff --cached --quiet; then
+    printf 'No source changes to save.\n'
+    exit 0
+  fi
+  git commit -m "$msg"
+  git push origin HEAD
+  printf 'Source pushed.\n'
+}
+
+cmd_publish() {
+  local msg="${1:-Publish site}" cname_backup=""
+  need hugo "On a Mac: brew install hugo"
+  need git "Install git."
+  need rsync "rsync is required to update the static repo."
+  [ -n "$(current_theme || true)" ] || die "No theme selected. Run: ./site theme use <Name>"
+  [ -d "$STATIC_DIR/.git" ] || die "Static repo not found at $STATIC_DIR
+Clone https://github.com/thatsuks/thatsuks.github.io.git next to this project, or set STATIC_DIR."
+  if [ -n "$(git -C "$STATIC_DIR" status --porcelain)" ]; then
+    die "The static repo has uncommitted changes. Commit or stash them in $STATIC_DIR before publishing."
+  fi
+  require_identity "$STATIC_DIR"
+  cd "$ROOT"
+  rm -rf "$ROOT/public"
+  hugo --minify --baseURL "$PUBLISH_URL"
+  : > "$ROOT/public/.nojekyll"
+  if [ -f "$STATIC_DIR/CNAME" ]; then
+    cname_backup="$(mktemp)"
+    cp "$STATIC_DIR/CNAME" "$cname_backup"
+  fi
+  rsync -a --delete --exclude '.git/' "$ROOT/public/" "$STATIC_DIR/"
+  if [ -n "$cname_backup" ] && [ ! -f "$STATIC_DIR/CNAME" ]; then
+    cp "$cname_backup" "$STATIC_DIR/CNAME"
+    rm -f "$cname_backup"
+  fi
+  git -C "$STATIC_DIR" add -A
+  if git -C "$STATIC_DIR" diff --cached --quiet; then
+    printf 'Built site matches what is already published. Nothing to push.\n'
+    exit 0
+  fi
+  git -C "$STATIC_DIR" commit -m "$msg"
+  git -C "$STATIC_DIR" push origin HEAD
+  printf 'Published to %s\n' "$PUBLISH_URL"
+  printf 'The Hugo source was not pushed. To keep this theme and content: ./site save "%s"\n' "$msg"
+}
+
+usage() {
+  cat <<'EOF'
+Usage:
+  ./site check
+  ./site theme list
+  ./site theme add <Name> <git-url>
+  ./site theme use <Name>
+  ./site theme sync
+  ./site preview [port]
+  ./site save "message"
+  ./site publish "message"
+
+preview serves this machine only, including drafts.
+publish builds without drafts and pushes only the static repo.
+save commits and pushes this Hugo project. It does not publish the site.
+EOF
+}
+
+main() {
+  local cmd="${1:-}"
+  case "$cmd" in
+    check) cmd_check ;;
+    theme)
+      shift
+      case "${1:-}" in
+        list) cmd_theme_list ;;
+        add) shift; cmd_theme_add "$@" ;;
+        use) shift; cmd_theme_use "$@" ;;
+        sync) cmd_theme_sync ;;
+        *) usage; exit 1 ;;
+      esac
+      ;;
+    preview) shift; cmd_preview "$@" ;;
+    save) shift; cmd_save "$@" ;;
+    publish) shift; cmd_publish "$@" ;;
+    ""|-h|--help|help) usage ;;
+    *) usage; exit 1 ;;
+  esac
+}
+
+main "$@"

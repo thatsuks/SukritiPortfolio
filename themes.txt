@@ -1,0 +1,4 @@
+# name  git-url
+# ./site theme add writes this file. ./site theme sync reclones anything missing.
+# Example:
+# PaperMod https://github.com/adityatelange/hugo-PaperMod
