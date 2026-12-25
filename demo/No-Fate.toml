@@ -1,0 +1,74 @@
+baseURL = "https://thatsuks.github.io/No-Fate/"
+locale = "en-us"
+defaultContentLanguage = "en"
+title = "Sukriti"
+theme = "No-Fate"
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 12
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[params]
+  author = "Sukriti"
+  description = "Graphic designer. Dummy portfolio for choosing a theme."
+  defaultTheme = "auto"
+  mainSections = ["posts"]
+  ShowReadingTime = true
+  ShowBreadCrumbs = true
+  ShowPostNavLinks = true
+  ShowShareButtons = false
+
+  [params.label]
+    text = "Sukriti"
+
+  [params.footer]
+    hideCopyright = true
+    hidePoweredBy = true
+    text = "Dummy portfolio. Pictures are fillers."
+
+  [params.noFate]
+    style = "wild"
+    defaultMode = "editorial"
+    defaultAccent = "signal"
+    showThemeToggle = true
+    showSearch = true
+    showReadingTime = true
+    showPropositions = false
+    enableImageProcessing = true
+    validateContentModel = false
+    strictHomeSelections = true
+
+    [params.noFate.wild]
+      masthead = "Graphic design / dummy copy"
+      issue = "Theme sample / not the finished site"
+
+    [params.noFate.home]
+      modules = ["opening", "featured_argument", "selected_writing", "visual_interruption", "current_work"]
+
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  weight = 10
+[[menu.main]]
+  name = "About"
+  pageRef = "/about/"
+  weight = 20
+[[menu.main]]
+  name = "Education"
+  pageRef = "/education/"
+  weight = 30
+[[menu.main]]
+  name = "Experience"
+  pageRef = "/experience/"
+  weight = 40
+[[menu.main]]
+  name = "Tools"
+  pageRef = "/tools/"
+  weight = 50
+[[menu.main]]
+  name = "Work"
+  pageRef = "/posts/"
+  weight = 60

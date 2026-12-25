@@ -62,12 +62,13 @@ Remove `draft: true` from a post before you expect `publish` to include it.
 
 ## Demo themes
 
-Five themes are listed in `themes.txt` for a side-by-side dummy of this portfolio. `./site theme sync` installs any that are missing. `./site theme use <Name>` then `./site preview` shows one at a time.
+Six themes are listed in `themes.txt` for a side-by-side dummy of this portfolio. `./site theme sync` installs any that are missing. `./site theme use <Name>` then `./site preview` shows one at a time.
 
 - Retro-Fusion — https://github.com/hellofuji/retro-fusion
 - heyo — https://github.com/LucasVadilho/heyo-hugo-theme
 - Fieldnotes — https://github.com/maxfettinger/fieldnotes
 - Stage — https://github.com/basteez/hugo-theme-stage
 - Contour — https://github.com/mobiusone-org/hugo-contour
+- No-Fate — https://github.com/OliverObst/no-fate
 
 The published comparison is one folder per theme on the GitHub Pages site, linked from the home page. Pictures under `static/images/` are generated fillers, not finished work. `demo/<Theme>.toml` is the config used for that folder. `./site publish` still publishes only the single theme named in `hugo.toml`, at the site root.

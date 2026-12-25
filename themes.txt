@@ -7,3 +7,4 @@ heyo https://github.com/LucasVadilho/heyo-hugo-theme
 Fieldnotes https://github.com/maxfettinger/fieldnotes
 Stage https://github.com/basteez/hugo-theme-stage
 Contour https://github.com/mobiusone-org/hugo-contour
+No-Fate https://github.com/OliverObst/no-fate
