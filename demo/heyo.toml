@@ -1,0 +1,55 @@
+baseURL = "https://thatsuks.github.io/heyo/"
+title = "Sukriti"
+theme = "heyo"
+locale = "en-us"
+enableEmoji = true
+
+[pagination]
+  pagerSize = 6
+
+[params]
+  title = "I'm Sukriti"
+  description = "Graphic designer. Dummy copy for a theme comparison."
+  profilePicture = "images/profile.png"
+  displayMode = "light"
+  mainSections = ["posts"]
+
+  [params.author]
+    name = "Sukriti"
+
+  [params.sketch]
+    enable = false
+
+  [params.math]
+    enable = false
+
+[[params.socialIcons]]
+  icon = "fas fa-envelope"
+  title = "e-mail"
+  url = "mailto:sukritiranjan981@gmail.com"
+
+
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  weight = 10
+[[menu.main]]
+  name = "About"
+  pageRef = "/about/"
+  weight = 20
+[[menu.main]]
+  name = "Education"
+  pageRef = "/education/"
+  weight = 30
+[[menu.main]]
+  name = "Experience"
+  pageRef = "/experience/"
+  weight = 40
+[[menu.main]]
+  name = "Tools"
+  pageRef = "/tools/"
+  weight = 50
+[[menu.main]]
+  name = "Work"
+  pageRef = "/posts/"
+  weight = 60

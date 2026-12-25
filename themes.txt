@@ -2,3 +2,8 @@
 # ./site theme add writes this file. ./site theme sync reclones anything missing.
 # Example:
 # PaperMod https://github.com/adityatelange/hugo-PaperMod
+Retro-Fusion https://github.com/hellofuji/retro-fusion
+heyo https://github.com/LucasVadilho/heyo-hugo-theme
+Fieldnotes https://github.com/maxfettinger/fieldnotes
+Stage https://github.com/basteez/hugo-theme-stage
+Contour https://github.com/mobiusone-org/hugo-contour

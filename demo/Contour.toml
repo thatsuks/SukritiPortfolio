@@ -1,0 +1,50 @@
+baseURL = "https://thatsuks.github.io/Contour/"
+locale = "en-us"
+defaultContentLanguage = "en"
+title = "Sukriti"
+theme = "Contour"
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[params]
+  fg = "#f7faf9"
+  bg = "#05366e"
+  logoName = "Sukriti"
+  logoTLD = ""
+  kicker = "Graphic designer"
+  description = "Welcome to my creative space! I'm a passionate graphic designer with a keen eye for detail and a love for transforming ideas into compelling visuals. With a background in Journalism & Mass Communication, I've had the pleasure of working on diverse projects ranging from print design to digital interfaces. I approach each challenge with enthusiasm and a fresh perspective. When I'm not designing, you can find me reading or traveling, always seeking inspiration in the world around me."
+  author = "Sukriti"
+  axis = "Print / Screen — dummy copy"
+  coords = "Theme comparison"
+  showShare = false
+
+
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  weight = 10
+[[menu.main]]
+  name = "About"
+  pageRef = "/about/"
+  weight = 20
+[[menu.main]]
+  name = "Education"
+  pageRef = "/education/"
+  weight = 30
+[[menu.main]]
+  name = "Experience"
+  pageRef = "/experience/"
+  weight = 40
+[[menu.main]]
+  name = "Tools"
+  pageRef = "/tools/"
+  weight = 50
+[[menu.main]]
+  name = "Work"
+  pageRef = "/posts/"
+  weight = 60

@@ -1,0 +1,57 @@
+baseURL = "https://thatsuks.github.io/Stage/"
+title = "Sukriti"
+theme = "Stage"
+copyright = "Sukriti"
+
+[pagination]
+  pagerSize = 10
+
+[markup.highlight]
+  noClasses = false
+
+[params]
+  mainSections = ["posts"]
+
+  [params.stage]
+    brand = "SUKRITI"
+    description = "Graphic designer. The pictures on this copy are fillers."
+    since = 2022
+    [params.stage.footer]
+      text = "Dummy portfolio for comparing themes. Not the finished site."
+    [params.stage.hero]
+      name = ["SUKRITI"]
+      role = "GRAPHIC DESIGNER"
+      stack = ["PHOTOSHOP", "ILLUSTRATOR", "INDESIGN", "CANVA"]
+      status = true
+      stats = true
+    [params.stage.home]
+      sections = ["latest"]
+      [params.stage.home.latest]
+        count = 6
+        title = "WORK"
+
+
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  weight = 10
+[[menu.main]]
+  name = "About"
+  pageRef = "/about/"
+  weight = 20
+[[menu.main]]
+  name = "Education"
+  pageRef = "/education/"
+  weight = 30
+[[menu.main]]
+  name = "Experience"
+  pageRef = "/experience/"
+  weight = 40
+[[menu.main]]
+  name = "Tools"
+  pageRef = "/tools/"
+  weight = 50
+[[menu.main]]
+  name = "Work"
+  pageRef = "/posts/"
+  weight = 60

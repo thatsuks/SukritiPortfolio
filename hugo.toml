@@ -1,4 +1,11 @@
 baseURL = 'https://thatsuks.github.io/'
-languageCode = 'en-us'
+locale = 'en-us'
 title = 'Sukriti'
-theme = ''
+theme = 'Retro-Fusion'
+
+[pagination]
+  pagerSize = 10
+
+[params]
+  description = "Graphic designer. Dummy portfolio for choosing a theme."
+  mainSections = ["posts"]

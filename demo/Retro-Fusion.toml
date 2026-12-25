@@ -1,0 +1,56 @@
+baseURL = "https://thatsuks.github.io/Retro-Fusion/"
+locale = "en-us"
+title = "Sukriti"
+theme = "Retro-Fusion"
+
+[pagination]
+  pagerSize = 6
+
+[params]
+  mainSections = ["posts"]
+  mode = "blog"
+  description = "Graphic designer. Dummy portfolio, so the theme can be judged on its own."
+  tagline = "Print, posts, and the odd door"
+  author = "Sukriti"
+  authorImage = "/images/profile.png"
+  authorBio = "Welcome to my creative space! I'm a passionate graphic designer with a keen eye for detail and a love for transforming ideas into compelling visuals. With a background in Journalism & Mass Communication, I've had the pleasure of working on diverse projects ranging from print design to digital interfaces. I approach each challenge with enthusiasm and a fresh perspective. When I'm not designing, you can find me reading or traveling, always seeking inspiration in the world around me."
+  authorLink = "/about/"
+
+  [params.logo]
+    text = "Sukriti"
+    style = "plain"
+    alt = "Sukriti"
+
+  [params.navbar]
+    sticky = true
+    marquee = "★ Dummy portfolio ★ Pictures are fillers ★ Theme: Retro Fusion ★"
+    showMarquee = true
+    [params.navbar.cta]
+      label = "See the work"
+      url = "/posts/"
+
+
+[[menu.main]]
+  name = "Home"
+  pageRef = "/"
+  weight = 10
+[[menu.main]]
+  name = "About"
+  pageRef = "/about/"
+  weight = 20
+[[menu.main]]
+  name = "Education"
+  pageRef = "/education/"
+  weight = 30
+[[menu.main]]
+  name = "Experience"
+  pageRef = "/experience/"
+  weight = 40
+[[menu.main]]
+  name = "Tools"
+  pageRef = "/tools/"
+  weight = 50
+[[menu.main]]
+  name = "Work"
+  pageRef = "/posts/"
+  weight = 60
